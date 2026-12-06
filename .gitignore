@@ -1,25 +1,31 @@
-# Python
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-venv/
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js build output
+/.next/
+/out/
+/build
 
 # Local configuration and secrets
 .env
 .env.*
 !.env.example
 
-# Runtime data and uploaded documents
-backend/data/
-backend/storage/
+# Testing & logs
+/.test-dist/
+/coverage
+*.tsbuildinfo
+*.log
+npm-debug.log*
 
-# Frontend dependencies and build output
-frontend/node_modules/
-frontend/dist/
+# Vercel
+.vercel
 
 # Editor and OS files
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+next-env.d.ts

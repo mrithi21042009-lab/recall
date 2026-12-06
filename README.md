@@ -1,92 +1,81 @@
-# Project Echo
+# ECHO AI – Your Organization's Intelligent Memory
 
-**Turn scattered company knowledge into a searchable organizational memory.**
+**ECHO AI** is an AI-powered organizational memory platform built with **Next.js (App Router, React, TypeScript)**, **Tailwind CSS**, **Lucide React**, **Google Gemini API**, **Supabase PostgreSQL + pgvector**, and **Supabase Storage**, ready for deployment on **Vercel**.
 
-Project Echo lets teams upload meeting notes, project updates, and reports, then ask questions across those files. It retrieves relevant passages, connects information across documents and dates, and returns answers with source citations. Access checks are applied before retrieval so users only search documents they are allowed to view.
+It helps teams ingest scattered documents and meeting notes, retrieve grounded answers with source citations and page numbers, explore chronological project memory, visualize cross-project relationships, and surface forgotten historical solutions when new technical problems emerge.
 
-## What it does
+## Core Capabilities
 
-- Upload and process Markdown, PDF, Word, and PowerPoint documents.
-- Search with retrieval-augmented generation (RAG), with citations linking answers to source passages.
-- Follow project decisions and changes through a timeline and cross-document links.
-- Explore related information in a knowledge graph and insights views.
-- Restrict document visibility by organization, department, project, role, or explicit permission.
-- Ask questions by typing or voice. Browser speech recognition is used when available; server transcription can use Gemini.
-- Run locally with SQLite and local vector search. PostgreSQL with pgvector is optional.
+- **Dashboard (`/`)**: Live database counts (or clearly labelled Demonstration Data in Demo Mode), recent organizational activities, recently uploaded documents, important historical decisions, AI-discovered forgotten knowledge, and the `"Ask your organization's memory"` search bar.
+- **Knowledge Upload (`/upload`)**: Multi-file upload for **PDF**, **DOCX**, and **TXT/MD** plus manual text input. Extracts page-aware text, chunks content, generates 768-dimension embeddings, stores files in Supabase Storage, writes metadata/chunks/events to PostgreSQL, and generates AI summaries.
+- **Ask ECHO (`/chat`)**: Grounded conversational RAG chat with semantic search, contextual follow-up questions, explicit separation of documented facts vs. AI synthesis, and clickable citations (document name, excerpt, page number). Refuses to fabricate when evidence is missing.
+- **Forgotten Knowledge (`/forgotten-knowledge`)**: Submit a current problem (e.g., *"Our application is experiencing repeated database connection failures."*) to surface semantically related historical projects, original excerpts, Gemini-generated relevance explanations, and retrieval similarity scores (explicitly marked as retrieval proximity, not proof of equivalence).
+- **Memory Timeline (`/timeline`)**: Chronological feed of project decisions, meeting summaries, updates, technical issues, and historical solutions with working project, document, event type, date range, and text filters.
+- **Knowledge Connections (`/connections`)**: Interactive relationship graph connecting Projects, Documents, Decisions, Technical Problems, and Historical Solutions—including cross-project historical solution links.
 
-## Demo walkthrough
+## Demonstration Dataset (`sample_docs/`)
 
-1. Sign in with the local administrator account shown below.
-2. Create or select **Project Alpha** and upload the three files in `sample_docs/` in date order.
-3. In **AI Memory**, ask: “Explain the complete history of Project Alpha. What decisions were made, what changes happened and why?”
-4. Open the citations to show the supporting passages, then explore the timeline or graph.
-5. Sign out and use the employee account to demonstrate permission-aware retrieval.
+Four clearly labelled demonstration documents across distinct projects are included in `sample_docs/` and pre-loaded in Demo Mode (and auto-seeded into an empty Supabase instance):
 
-## Run locally (Windows PowerShell)
+1. `01_project_orion_db_connection_postmortem.txt` (**Project Orion**) – 2025 incident post-mortem and PgBouncer + TCP keepalive solution for repeated PostgreSQL connection failures.
+2. `02_project_alpha_decisions_and_budget.txt` (**Project Alpha**) – Kickoff decisions, February SOC2 & multi-region failover scope challenges, and March budget expansion ($420K to $680K).
+3. `03_project_helios_database_optimization.txt` (**Project Helios**) – Database optimization (partial composite indexes, keyset pagination, Redis stampede fix, HNSW pgvector tuning).
+4. `04_project_nova_weekly_engineering_sync.txt` (**Project Nova**) – Current staging database connection issue demonstrating how Project Orion's forgotten 2025 fix solves Project Nova's 2026 challenge.
 
-Requirements: Python 3.10+, Node.js, and npm. PostgreSQL/Docker is optional.
+## Local Setup
 
-### Backend
+### 1. Install Dependencies
 
-```powershell
-cd backend
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
+```bash
+npm install
 ```
 
-Edit `backend/.env` and set a unique `JWT_SECRET_KEY`. To enable Gemini answers and server-side voice transcription, add your `GEMINI_API_KEY`. Without it, the app uses local grounded synthesis; browser speech recognition may still work.
+### 2. Configure Environment Variables
 
-Start the API from the `backend` directory:
+Copy `.env.example` to `.env.local`:
 
-```powershell
-python -m uvicorn app.main:app --reload --port 8000
+```bash
+cp .env.example .env.local
 ```
 
-### Frontend
+Set your server-side credentials in `.env.local`:
 
-In a second terminal, from the repository root:
+- `GEMINI_API_KEY` – Google Gemini API key
+- `SUPABASE_URL` – Your Supabase project URL
+- `SUPABASE_SERVICE_ROLE_KEY` – Your Supabase service role key (server-side only; never exposed to browser)
+- `SUPABASE_STORAGE_BUCKET` – Defaults to `echo-documents`
 
-```powershell
-cd frontend
-npm ci
+> **Demo Mode:** If `GEMINI_API_KEY` or Supabase credentials are omitted, ECHO AI automatically runs in a clearly labelled **Demo Mode** using an in-memory demonstration store and deterministic grounded fallback so every feature can be tested locally immediately.
+
+### 3. Initialize Supabase Database & Storage
+
+Open your Supabase project's **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql). This configures:
+- `pgvector` extension (`vector(768)`)
+- Tables: `documents`, `knowledge_chunks`, `knowledge_events`, `chat_history`
+- Foreign keys, HNSW vector index, and B-tree indexes
+- `match_knowledge_chunks` similarity search RPC function
+- Private `echo-documents` Storage bucket
+- Row Level Security (RLS) policies
+
+### 4. Run Locally & Verify
+
+```bash
 npm run dev
 ```
 
-Open <http://localhost:5173>. The API runs at <http://127.0.0.1:8000>; interactive API documentation is at <http://127.0.0.1:8000/docs>.
+Open <http://localhost:3000>.
 
-### Optional PostgreSQL + pgvector
+Run typecheck, tests, and production build checks:
 
-```powershell
-docker compose up -d
+```bash
+npm run typecheck
+npm test
+npm run build
 ```
 
-Then update `DATABASE_URL` in `backend/.env` with the PostgreSQL connection string described in `backend/.env.example`.
+## Deploying to Vercel
 
-## Local demo accounts
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Administrator | `admin@echo.org` | `Admin@123` |
-| Engineering Manager | `manager@echo.org` | `Manager@123` |
-| Employee | `employee@echo.org` | `Employee@123` |
-| Finance Manager | `finance@echo.org` | `Finance@123` |
-| Separate organization | `nova@novalabs.org` | `Nova@123` |
-
-These are sample accounts for a local demo only. Use new secrets and accounts for any shared or hosted deployment.
-
-## Tech stack
-
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, Recharts, React Flow
-- **Backend:** FastAPI, SQLAlchemy, Pydantic
-- **Storage and search:** local file storage, SQLite with local vector search, or PostgreSQL with pgvector
-- **AI:** Gemini is optional; local grounded synthesis is available without an API key
-
-## Project layout
-
-```text
-backend/       FastAPI API, document processing, retrieval, permissions
-frontend/      React web app
-sample_docs/   Three linked Project Alpha demo documents
-```
+1. Push this repository to GitHub.
+2. Import the repository in **Vercel** (`Next.js` framework preset is auto-detected).
+3. Add the environment variables from `.env.example` (`GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`, `MAX_UPLOAD_SIZE_MB`) in Vercel Project Settings.
+4. Deploy.

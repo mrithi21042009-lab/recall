@@ -1,0 +1,19 @@
+[SAMPLE ORGANIZATIONAL RECORD - PROJECT ALPHA]
+Title: Project Alpha — Kickoff & Requirements Evolution (Jan–Mar 2026)
+Participants: Elena Vance, Marcus Chen, Priya Nair, David Sterling
+
+January 14, 2026 Kickoff Decisions:
+- Decided to build Project Alpha's enterprise telemetry platform with a modular API and TypeScript analytics dashboard.
+- Approved initial Phase 1 budget of $420,000 with an April 15, 2026 beta target.
+- Assigned Marcus Chen to lead backend architecture and schema design, Priya Nair to frontend analytics, and David Sterling to cloud procurement.
+
+February 18, 2026 Major Challenges & Scope Expansion:
+- Enterprise pilot feedback introduced three mandatory requirements: SOC2 audit logging, US/EU multi-region failover, and role-based masking for regulated financial telemetry streams.
+- Challenge: Adding compliance tooling and multi-region failover required an extra $260,000 and two contract SRE engineers, threatening a 6-week delay.
+
+--- Page 2 ---
+
+March 11, 2026 Steering Committee Approval:
+- Decision: Approved revised Project Alpha budget increase from $420,000 to $680,000 (+$260,000) to fund SOC2 compliance, multi-region failover, and real-time anomaly detection.
+- Decision: Confirmed approval of two contract SRE hires to protect delivery velocity.
+- Milestone Update: Adjusted Phase 1 beta release date from April 15, 2026 to May 5, 2026 to accommodate SOC2 penetration testing.

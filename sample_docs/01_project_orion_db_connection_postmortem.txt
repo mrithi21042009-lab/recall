@@ -1,0 +1,21 @@
+[SAMPLE ORGANIZATIONAL RECORD - PROJECT ORION]
+Title: Project Orion Incident Post-Mortem — Database Connection Exhaustion
+Date: August 19, 2025
+Author: Platform SRE Team (Marcus Chen, Linnea Berg)
+
+Incident Summary:
+Between August 12 and August 18, 2025, Project Orion experienced repeated database connection failures across API workers during peak ingestion windows. Applications logged "FATAL: remaining connection slots are reserved for non-replication superuser connections" and intermittent ECONNRESET socket drops.
+
+Root Cause Analysis:
+1. Each containerized API replica opened up to 25 persistent PostgreSQL connections, quickly exceeding the managed PostgreSQL max_connections limit of 200 during autoscaling bursts.
+2. Idle connections behind the cloud NAT gateway were silently dropped after 300 seconds without TCP keepalive probes, causing stale pool sockets and repeated connection failures on the next query.
+
+--- Page 2 ---
+
+Historical Solution & Remediation (Implemented August 19, 2025):
+1. Deployed PgBouncer in transaction-pooling mode in front of PostgreSQL, multiplexing 1,200 application connections safely onto 45 backend database connections.
+2. Reduced per-service pool size cap from 25 to 6 connections and enforced idle_in_transaction_session_timeout = 15000ms.
+3. Enabled OS and client TCP keepalives (keepalives_idle=60, keepalives_interval=10, keepalives_count=5) and added exponential backoff with jitter for transient handshake retries.
+
+Outcome:
+Database connection failures dropped from 420 errors/day to 0 over the following 90 days, and P99 query latency improved by 38%.

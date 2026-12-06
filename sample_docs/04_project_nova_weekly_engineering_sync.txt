@@ -1,0 +1,9 @@
+[SAMPLE ORGANIZATIONAL RECORD - PROJECT NOVA]
+Title: Project Nova — Weekly Engineering Sync
+Date: November 18, 2026
+Attendees: Sarah Kim, Devon Patel, Elena Vance
+
+Project Update & Current Challenge:
+- Project Nova's new event-ingestion microservice passed functional QA, but staging stress tests show repeated database connection failures whenever workers scale past 12 replicas.
+- Devon noted that idle worker connections also reset unexpectedly after ~5 minutes behind the VPC gateway.
+- Action Item: Research whether any previous organization team solved PostgreSQL connection exhaustion or idle socket drops before building a custom retry daemon.

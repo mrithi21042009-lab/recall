@@ -1,0 +1,13 @@
+[SAMPLE ORGANIZATIONAL RECORD - PROJECT HELIOS]
+Title: Project Helios — Server Spike & Database Optimization Report
+Date: May 22, 2026
+Prepared by: Backend Performance Guild
+
+Previous Server & Database Issue:
+During Q2 load testing, Project Helios API servers experienced CPU saturation at 98% and slow database queries (>4.2s) on the analytics events table (48 million rows).
+
+Database Optimization Actions Implemented:
+1. Added composite partial index ON events (organization_id, created_at DESC) WHERE archived = false, shrinking index memory footprint by 71%.
+2. Replaced OFFSET-based SQL pagination with cursor/keyset pagination, cutting sequential table scans.
+3. Solved the server cache-stampede issue by adding single-flight request coalescing and randomized TTL jitter (300s +/- 45s) in Redis.
+4. Upgraded pgvector similarity search index from IVFFlat to HNSW (m=16, ef_construction=64), reducing 95th percentile vector query time from 410ms to 19ms.
